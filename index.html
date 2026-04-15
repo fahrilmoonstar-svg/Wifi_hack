@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="author" content="Fahril - Project Developer">
+    <meta name="description" content="Wi-Fi Explorer - Aplikasi daftar jaringan Wi-Fi simulasi buatan Fahril">
+    <title>Wi-Fi Explorer | Fahril Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', monospace;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0c15 0%, #0f121c 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* watermark developer */
+        body::before {
+            content: "👨‍💻 Fahril Dev Project";
+            position: fixed;
+            bottom: 12px;
+            right: 20px;
+            font-size: 0.7rem;
+            color: rgba(100, 150, 200, 0.3);
+            z-index: 999;
+            pointer-events: none;
+            font-family: monospace;
+            background: rgba(0,0,0,0.3);
+            padding: 4px 12px;
+            border-radius: 30px;
+            backdrop-filter: blur(4px);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(18, 24, 34, 0.85);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 200, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        /* header dengan signature developer */
+        .header {
+            padding: 1.8rem 2rem;
+            background: linear-gradient(135deg, rgba(10, 20, 30, 0.9), rgba(5, 12, 22, 0.95));
+            border-bottom: 2px solid #00e0ff;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #5bc0ff, #00e0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1::before {
+            content: "📡";
+            font-size: 2rem;
+            background: none;
+            -webkit-background-clip: unset;
+            color: #00e0ff;
+        }
+
+        .dev-signature {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .sub {
+            color: #9aa9c1;
+            font-size: 0.85rem;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .badge-dev {
+            background: #0a1a2a;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #7effe6;
+            border: 1px solid #2affd0;
+            font-family: monospace;
+        }
+
+        .badge-dev i {
+            font-style: normal;
+            letter-spacing: 0.5px;
+        }
+
+        /* controls */
+        .controls {
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(0, 255, 200, 0.2);
+        }
+
+        .search-box {
+            flex: 2;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            background: #0a0f18;
+            border: 1px solid #2a3a50;
+            border-radius: 60px;
+            color: #e2f0ff;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #00e0ff;
+            box-shadow: 0 0 0 3px rgba(0, 224, 255, 0.2);
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            opacity: 0.7;
+        }
+
+        .btn-refresh {
+            background: linear-gradient(95deg, #0e2a3b, #07131f);
+            border: 1px solid #2ad4ff;
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: #c0f5ff;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-refresh:hover {
+            background: #1c4058;
+            transform: scale(0.98);
+            border-color: #7efff0;
+            color: white;
+            box-shadow: 0 0 10px rgba(0,224,255,0.3);
+        }
+
+        /* wifi list */
+        .wifi-list {
+            padding: 0.5rem 1rem 1.8rem 1rem;
+            max-height: 550px;
+            overflow-y: auto;
+        }
+
+        .wifi-card {
+            background: rgba(12, 18, 28, 0.8);
+            backdrop-filter: blur(4px);
+            margin: 1rem 0.8rem;
+            padding: 1.2rem 1.2rem;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(0, 224, 255, 0.2);
+            transition: all 0.25s;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .wifi-card:hover {
+            background: #111c2a;
+            border-color: #00e0ff;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -10px rgba(0,224,255,0.2);
+        }
+
+        .wifi-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 2;
+            min-width: 170px;
+        }
+
+        .wifi-icon {
+            font-size: 2rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        .ssid-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ssid {
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: -0.2px;
+            color: #ffffff;
+        }
+
+        .signal-strength {
+            font-size: 0.7rem;
+            color: #8bb3d4;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .password-area {
+            background: #03070f;
+            padding: 8px 20px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #2a4a6e;
+        }
+
+        .password-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #7ec8ff;
+            letter-spacing: 0.3px;
+        }
+
+        .password-value {
+            font-family: 'Fira Code', monospace;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #b5f0ff;
+            background: #00000055;
+            padding: 4px 12px;
+            border-radius: 30px;
+            letter-spacing: 0.5px;
+        }
+
+        .reveal-eye {
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: #5bc0ff;
+            transition: 0.1s;
+            padding: 4px;
+        }
+
+        .reveal-eye:hover {
+            color: white;
+            transform: scale(1.1);
+            text-shadow: 0 0 4px cyan;
+        }
+
+        .no-result {
+            text-align: center;
+            padding: 3rem;
+            color: #8c9bb0;
+            font-style: italic;
+        }
+
+        footer {
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #3f6085;
+            border-top: 1px solid rgba(0,224,255,0.15);
+            background: rgba(0,0,0,0.3);
+        }
+
+        footer .credit {
+            color: #5f9eff;
+            font-weight: 500;
+        }
+
+        /* custom scroll */
+        .wifi-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .wifi-list::-webkit-scrollbar-track {
+            background: #0f1420;
+            border-radius: 10px;
+        }
+        .wifi-list::-webkit-scrollbar-thumb {
+            background: #00e0ff;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem;
+            }
+            .wifi-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .password-area {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Wi-Fi Explorer <span style="font-size:1rem; background:none; -webkit-background-clip:unset; color:#6effe0;">by Fahril</span></h1>
+        <div class="dev-signature">
+            <div class="sub">
+                <span>📶 Jaringan simulasi + sandi (demo project)</span>
+                <span class="badge-dev"><i>👨‍💻 Fahril · Fullstack Dev</i></span>
+            </div>
+            <div class="sub" style="font-size:0.7rem;">
+                <span>✨ built with HTML/CSS/JS | pure frontend</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari SSID jaringan favoritmu...">
+        </div>
+        <button class="btn-refresh" id="refreshBtn">
+            🔄 Refresh data
+        </button>
+    </div>
+
+    <div id="wifiListContainer" class="wifi-list">
+        <!-- daftar wifi akan di inject oleh javascript (Fahril Dev) -->
+        <div class="no-result">Memuat jaringan buatan Fahril...</div>
+    </div>
+    <footer>
+        <span>© 2025 Fahril Project Developer — Data simulasi 100% dummy untuk demostrasi antarmuka.</span><br>
+        <span class="credit">⚡ "Wi-Fi Explorer" konsep & desain oleh Fahril</span>
+    </footer>
+</div>
+
+<script>
+    // ============================================================
+    // PROYEK: Wi-Fi EXPLORER (DEMO)
+    // DEVELOPER: FAHRIL
+    // TANGGAL: 2025
+    // DESKRIPSI: Menampilkan daftar Wi-Fi + password (simulasi)
+    // ============================================================
+
+    // ---------- DATA SIMULASI PREMIUM (dibuat oleh Fahril) ----------
+    const dummyNetworks = [
+        { id: 1, ssid: "Fahril_Studio", password: "fahrildev2025", signal: "Sangat Kuat (97%)", icon: "🚀", security: "WPA3" },
+        { id: 2, ssid: "Kedai Kopi Sinyal", password: "kopiEnak123", signal: "Kuat (85%)", icon: "☕", security: "WPA2" },
+        { id: 3, ssid: "Waroeng WiFi", password: "waroeng2024", signal: "Sedang (62%)", icon: "🍜", security: "WPA2" },
+        { id: 4, ssid: "Kost Putri 2A", password: "kostputri99", signal: "Lemah (41%)", icon: "🏠", security: "WPA" },
+        { id: 5, ssid: "PixelNet 5G", password: "pixel5g#free", signal: "Sangat Kuat (94%)", icon: "⚡", security: "WPA3" },
+        { id: 6, ssid: "Guest-Hotel Mewah", password: "selamatDatang", signal: "Kuat (78%)", icon: "🏨", security: "Open" },
+        { id: 7, ssid: "Rumah Dina 2.4G", password: "dinacantik123", signal: "Sedang (55%)", icon: "🏡", security: "WPA2" },
+        { id: 8, ssid: "Cafe Nongkrong", password: "ngopiAsik", signal: "Kuat (82%)", icon: "☕", security: "WPA2" },
+        { id: 9, ssid: "Library UMB", password: "lib2025UMB", signal: "Sedang (68%)", icon: "📚", security: "WPA2" },
+        { id: 10, ssid: "Stasiun Kota", password: "stasiunbebas", signal: "Lemah (33%)", icon: "🚉", security: "Open" },
+        { id: 11, ssid: "Kantor Coworking", password: "workhard99", signal: "Sangat Kuat (97%)", icon: "💼", security: "WPA2" },
+        { id: 12, ssid: "Fahril_Lab", password: "fhrl4bs", signal: "Kuat (89%)", icon: "🧪", security: "WPA2" }
+    ];
+
+    // state aplikasi
+    let currentNetworks = [...dummyNetworks];
+    let passwordVisible = {};
+
+    // Helper: escape HTML
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Fungsi render daftar Wi-Fi (dengan filter realtime)
+    function renderWifiList() {
+        const container = document.getElementById('wifiListContainer');
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+        let filteredNetworks = currentNetworks.filter(network =>
+            network.ssid.toLowerCase().includes(searchTerm)
+        );
+
+        if (filteredNetworks.length === 0) {
+            container.innerHTML = `<div class="no-result">📡 Tidak ada jaringan Wi-Fi dengan nama "${escapeHtml(searchTerm) || 'tersebut'}" — Fahril says: coba kata kunci lain ✨</div>`;
+            return;
+        }
+
+        let html = '';
+        filteredNetworks.forEach(net => {
+            const isVisible = passwordVisible[net.id] || false;
+            const displayPassword = isVisible ? net.password : '••••••••';
+            const eyeIcon = isVisible ? '🙈' : '👁️';
+
+            // Visual sinyal dengan dot
+            let signalDots = '';
+            if (net.signal.includes('Sangat Kuat')) signalDots = '🟢🟢🟢🟢⚡';
+            else if (net.signal.includes('Kuat')) signalDots = '🟢🟢🟢⚫';
+            else if (net.signal.includes('Sedang')) signalDots = '🟢🟢⚫⚫';
+            else if (net.signal.includes('Lemah')) signalDots = '🟢⚫⚫⚫';
+            else signalDots = '🟡⚫⚫⚫';
+
+            html += `
+                <div class="wifi-card" data-id="${net.id}">
+                    <div class="wifi-info">
+                        <div class="wifi-icon">${net.icon || '📶'}</div>
+                        <div class="ssid-box">
+                            <div class="ssid">${escapeHtml(net.ssid)}</div>
+                            <div class="signal-strength">
+                                <span>${signalDots}</span> 
+                                <span>${net.signal}</span> 
+                                <span style="font-size:0.65rem; background:#00000044; padding:2px 6px; border-radius:20px;">🔐 ${net.security}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="password-area" data-id="${net.id}">
+                        <span class="password-label">🔑 SANDI :</span>
+                        <span class="password-value" id="pw-text-${net.id}">${escapeHtml(displayPassword)}</span>
+                        <button class="reveal-eye" data-id="${net.id}" data-action="togglePw" title="Tampilkan/Sembunyikan sandi">${eyeIcon}</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+
+        // event listener untuk semua tombol mata (toggle password)
+        document.querySelectorAll('.reveal-eye').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const networkId = parseInt(btn.getAttribute('data-id'));
+                if (networkId) {
+                    passwordVisible[networkId] = !passwordVisible[networkId];
+                    renderWifiList();  // re-render agar password berubah
+                }
+            });
+        });
+    }
+
+    // Fungsi refresh data -> reset ke data awal + hapus filter & visibility
+    function refreshData() {
+        currentNetworks = dummyNetworks.map(n => ({ ...n }));
+        passwordVisible = {};
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.value = '';
+        renderWifiList();
+
+        // efek visual refresh
+        const container = document.getElementById('wifiListContainer');
+        if (container) {
+            container.style.transition = 'opacity 0.2s';
+            container.style.opacity = '0.5';
+            setTimeout(() => { container.style.opacity = '1'; }, 150);
+        }
+        console.log("✅ Data di-refresh oleh Fahril Dev");
+    }
+
+    // setup search listener (real-time)
+    function setupSearchListener() {
+        const searchBox = document.getElementById('searchInput');
+        if (searchBox) {
+            searchBox.addEventListener('input', () => {
+                renderWifiList();
+            });
+        }
+    }
+
+    // init aplikasi
+    function init() {
+        refreshData();
+        setupSearchListener();
+        const refreshBtn = document.getElementById('refreshBtn');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => {
+                refreshData();
+            });
+        }
+        // menampilkan pesan di console (gaya developer)
+        console.log("🚀 Wi-Fi Explorer — Project oleh Fahril | Frontend Demo siap pakai");
+    }
+
+    // jalankan semua
+    init();
+</script>
+</body>
+</html>
